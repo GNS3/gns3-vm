@@ -33,7 +33,7 @@ apt-get update
 apt-get install -y lvm2
 
 pvcreate "$DATA_DISK"
-vgcreate gns3_data "$DATA_DISK"
+vgcreate gns3-data "$DATA_DISK"
 lvcreate -l 100%FREE -n opt gns3-data
 mkfs.ext4 -L GNS3-DATA-DISK /dev/gns3-data/opt
 echo "LABEL=GNS3-DATA-DISK  /opt  ext4  nodiratime  0  2" >> /etc/fstab
