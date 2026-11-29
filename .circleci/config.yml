@@ -366,7 +366,7 @@ jobs:
             artifacts=(artifacts/GNS3.VM.*.{zip,tar.xz,ova} artifacts/SHA256SUMS)
             for file in "${artifacts[@]}"; do
               echo "Uploading $file to GitHub"
-              gh release upload "${CIRCLE_TAG}" "$file" --clobber
+              gh release upload "${CIRCLE_TAG}" "$file" --clobber --repo gns3/gns3-vm
             done
 
             echo "Deploying version ${CIRCLE_TAG} on SourceForge"
