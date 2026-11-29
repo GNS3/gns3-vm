@@ -14,7 +14,7 @@ GNS3 Virtual Machine (GNS3 VM) features:
 * Support GNS3 updates.
 * The VM has NAT and HostOnly adapter.
 * Default account: gns3 / gns3.
-* GNS3 data is stored in `/opt` on a separate disk.
+* GNS3 data is stored in `/opt` on a separate disk using LVM in newly built VMs.
 * mDNS is enabled to allow to discover the GNS3 VM on the network (gns3vm.local).
 * NTP is enabled to synchronize the time with Internet time servers.
 * SNMP is installed but not enabled by default.
@@ -52,6 +52,19 @@ apt install -y genisoimage qemu-utils qemu-system-x86 qemu-kvm qemu-system-aarch
 ## Base VM
 
 A base VM is built with Packer and can be used to build the GNS3 VM for different hypervisors.
+The second disk is an LVM physical volume, with volume group `gns3-data` and
+logical volume `/dev/gns3-data/opt`, formatted as ext4 and mounted at `/opt`.
+Existing VMs are not migrated.
+
+After increasing the second virtual disk's size and making the guest recognize
+the new size, expand `/opt` with:
+
+```commandline
+sudo pvresize /dev/vdb  # Use /dev/sdb instead if that is the data disk
+sudo lvextend -l +100%FREE -r /dev/gns3-data/opt
+```
+
+Verify the correct physical volume with `sudo pvs` before running `pvresize`.
 
 Run this script to build the x86_64 base VM:
 ```
