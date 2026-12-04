@@ -163,7 +163,7 @@ apt install -y sqlite3
 # https://ubuntu.com/server/docs/how-to/virtualisation/virt-hwe/
 
 # Install Qemu
-apt install -y qemu-system-x86 qemu-system-arm qemu-utils qemu-io cpulimit swtpm
+apt install -y qemu-system-x86 qemu-system-arm qemu-utils cpulimit swtpm
 
 # Install firmware for UEFI support
 apt install -y ovmf qemu-efi-aarch64
@@ -315,7 +315,7 @@ then
 fi
 
 # Install other GNS3 dependencies
-apt install -y dynamips vpcs ubridge mtools genisoimage debugfs e2fsck
+apt install -y dynamips vpcs ubridge mtools genisoimage e2fsprogs
 
 # Install websocat (not packaged in Ubuntu, including 26.04): use the
 # upstream static musl binary from GitHub releases
