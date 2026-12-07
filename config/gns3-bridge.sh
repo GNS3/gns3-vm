@@ -52,6 +52,20 @@ case "$1" in
     iptables -t nat -A GNS3_PRT -s "$SUBNET" -p tcp ! -d "$SUBNET" -j MASQUERADE --to-ports 1024-65535
     iptables -t nat -A GNS3_PRT -s "$SUBNET" -p udp ! -d "$SUBNET" -j MASQUERADE --to-ports 1024-65535
     iptables -t nat -A GNS3_PRT -s "$SUBNET" ! -d "$SUBNET" -j MASQUERADE
+
+    # Recompute the TCP/UDP checksums of (non-fragmented) IPv4 packets entering the host from the bridge.
+    # Packets coming from nodes may carry an incomplete checksum (e.g. because of checksum offloading),
+    # conntrack marks them as INVALID and they then bypass the NAT rules above (only ICMP gets masqueraded).
+    for _ in $(seq 1 10); do
+      [ -d "/sys/class/net/$BRIDGE" ] && break
+      sleep 1
+    done
+    if tc qdisc replace dev "$BRIDGE" clsact; then
+      tc filter add dev "$BRIDGE" ingress pref 1 protocol ip u32 match u16 0 0x3fff at 6 action csum tcp and udp \
+        || echo "Warning: could not add the checksum filter on $BRIDGE" >&2
+    else
+      echo "Warning: could not add the clsact qdisc on $BRIDGE" >&2
+    fi
     ;;
 
   stop)
@@ -75,6 +89,8 @@ case "$1" in
     iptables -X GNS3_FWI || true
     iptables -X GNS3_FWO || true
     iptables -t nat -X GNS3_PRT || true
+
+    tc qdisc del dev "$BRIDGE" clsact 2>/dev/null || true
     ;;
 
   *)
