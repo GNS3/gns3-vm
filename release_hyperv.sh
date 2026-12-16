@@ -54,9 +54,8 @@ for vmdk_file in gns3vm-disk{1,2}.vmdk; do
     qemu-img convert -f vmdk -O vhdx -o subformat=dynamic "${vmdk_file}" "${vhd_file}.vhdx"
 done
 
-cp ../setup-vm.ps1 setup-vm.ps1
-cp ../install-gns3-vm.cmd install-gns3-vm.cmd
-7z a -bsp1 -mx=1 "../GNS3.VM.Hyper-V.${GNS3_VERSION}.zip" *.vhdx setup-vm.ps1 install-gns3-vm.cmd
+cp ../Hyper-V/*.{ps1,cmd,txt} .
+7z a -bsp1 -mx=1 "../GNS3.VM.Hyper-V.${GNS3_VERSION}.zip" *.vhdx *.ps1 *.cmd *.txt
 
 cd ..
 rm -Rf output-vmware-iso
