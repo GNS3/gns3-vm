@@ -1,0 +1,8 @@
+# 99-gns3-bridge.rules - Re-apply the net.bridge.* sysctl settings when br_netfilter is loaded
+# Installed to /etc/udev/rules.d/99-gns3-bridge.rules
+#
+# The net.bridge.* keys only exist once the br_netfilter module is loaded, which
+# can happen after boot (e.g. by Docker). Without this rule the values from
+# /etc/sysctl.d/99-gns3-bridge.conf would not be applied and NAT on gns3br0
+# could break (see https://github.com/GNS3/gns3-vm/issues/213).
+ACTION=="add", SUBSYSTEM=="module", KERNEL=="br_netfilter", RUN+="/usr/lib/systemd/systemd-sysctl --prefix=/net/bridge"

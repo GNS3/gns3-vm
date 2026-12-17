@@ -7,8 +7,44 @@ set -e
 BRIDGE="${BRIDGE_NAME:-gns3br0}"
 SUBNET="${BRIDGE_SUBNET:-192.168.122.0/24}"
 
+# Some guests send TCP/UDP frames that only have the pseudo-header checksum
+# (unfinished checksum offload). They reach the bridge through ubridge's tap
+# with no offload metadata, so conntrack sees a bad checksum, marks them
+# INVALID and NAT is skipped. Fix the checksums when packets enter the host
+# stack from the bridge. Bridged node-to-node traffic is not affected.
+# See https://github.com/GNS3/gns3-vm/issues/213
+#
+# This only works if bridged frames are not passed to iptables/conntrack
+# (bridge-nf-call-iptables=0), otherwise conntrack sees them before the fix.
+disable_bridge_netfilter() {
+  local key
+  for key in iptables ip6tables arptables; do
+    if [ -w "/proc/sys/net/bridge/bridge-nf-call-$key" ]; then
+      echo 0 > "/proc/sys/net/bridge/bridge-nf-call-$key" \
+        || echo "Warning: could not set net.bridge.bridge-nf-call-$key=0" >&2
+    fi
+  done
+}
+
+add_checksum_fix() {
+  for _ in $(seq 1 10); do
+    [ -d "/sys/class/net/$BRIDGE" ] && break
+    sleep 1
+  done
+  tc qdisc del dev "$BRIDGE" clsact 2>/dev/null || true
+  if tc qdisc add dev "$BRIDGE" clsact; then
+    tc filter add dev "$BRIDGE" ingress pref 1 protocol ip matchall action csum tcp and udp \
+      || echo "Warning: could not add the checksum filter on $BRIDGE" >&2
+  else
+    echo "Warning: could not add the clsact qdisc on $BRIDGE" >&2
+  fi
+}
+
 case "$1" in
   start)
+    disable_bridge_netfilter
+    add_checksum_fix
+
     iptables -N GNS3_IN
     iptables -N GNS3_OUT
     iptables -N GNS3_FWX
@@ -55,6 +91,8 @@ case "$1" in
     ;;
 
   stop)
+    tc qdisc del dev "$BRIDGE" clsact 2>/dev/null || true
+
     iptables -D INPUT -j GNS3_IN || true
     iptables -D OUTPUT -j GNS3_OUT || true
     iptables -D FORWARD -j GNS3_FWX || true

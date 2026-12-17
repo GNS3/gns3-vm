@@ -394,6 +394,10 @@ chmod 644 /etc/sysctl.d/99-gns3-bridge.conf
 chown root:root /etc/sysctl.d/99-gns3-bridge.conf
 # The net.bridge.* keys only exist when the br_netfilter module is loaded
 sysctl -p /etc/sysctl.d/99-gns3-bridge.conf || true
+# Re-apply these settings whenever br_netfilter gets loaded later (e.g. by Docker)
+cp 99-gns3-bridge.rules /etc/udev/rules.d/99-gns3-bridge.rules
+chmod 644 /etc/udev/rules.d/99-gns3-bridge.rules
+chown root:root /etc/udev/rules.d/99-gns3-bridge.rules
 
 # Open GNS3 menu at startup
 mkdir -p /etc/systemd/system/getty@tty1.service.d/
