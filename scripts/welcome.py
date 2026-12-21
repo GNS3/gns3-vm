@@ -404,7 +404,11 @@ def set_security():
             if not config.has_section("Server"):
                 config.add_section("Server")
             config.set("Server", "protocol", "https")
-            config.set("Server", "enable_ssl", True)
+            if get_release_channel() == "2.2":
+                # version 2.2 uses the old config option name
+                config.set("Server", "ssl", True)
+            else:
+                config.set("Server", "enable_ssl", True)
             config.set("Server", "port", 443)
             config.set("Server", "certfile", certfile)
             config.set("Server", "certkey", certkey)
