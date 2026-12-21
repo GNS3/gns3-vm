@@ -1,23 +1,42 @@
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
 fdisk -l
 
 if [[ -b "/dev/vdb" ]]
 then
   DATA_DISK="/dev/vdb"
-  DATA_PART="/dev/vdb1"
-else
+elif [[ -b "/dev/sdb" ]]
+then
   DATA_DISK="/dev/sdb"
-  DATA_PART="/dev/sdb1"
+else
+  echo "No supported second data disk found" >&2
+  exit 1
 fi
 
-# Create the /opt disk
-echo -e "o\nn\np\n1\n\n\nw" | fdisk $DATA_DISK
-mkfs.ext4 $DATA_PART
-e2label $DATA_PART GNS3-DATA-DISK
+if mountpoint -q /opt || [[ -n "$(find /opt -mindepth 1 -maxdepth 1 -print -quit)" ]]
+then
+  echo "/opt is mounted or contains data; refusing to set up a new data disk" >&2
+  exit 1
+fi
+
+signatures=$(wipefs --noheadings --output TYPE "$DATA_DISK")
+if [[ -n "$signatures" ]]
+then
+  echo "$DATA_DISK already contains disk signatures; refusing to overwrite it" >&2
+  exit 1
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y lvm2
+
+pvcreate "$DATA_DISK"
+vgcreate gns3-data "$DATA_DISK"
+lvcreate -l 100%FREE -n opt gns3-data
+mkfs.ext4 -L GNS3-DATA-DISK /dev/gns3-data/opt
 echo "LABEL=GNS3-DATA-DISK  /opt  ext4  nodiratime  0  2" >> /etc/fstab
-mount -a
+mount /opt
 cat /etc/fstab
-echo "Data disk has been setup and partition mounted on /opt"
+echo "Data disk has been configured with LVM and mounted on /opt"

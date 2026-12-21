@@ -175,11 +175,13 @@ sudo usermod -aG kvm gns3
 echo "owner /opt/gns3/** rwk," | sudo tee /etc/apparmor.d/local/usr.bin.swtpm > /dev/null
 sudo service apparmor restart
 
-# Fix the KVM high CPU usage with some appliances
+# Configure KVM options
 # See https://github.com/GNS3/gns3-vm/issues/128
-if [[ ! $(cat /etc/modprobe.d/qemu-system-x86.conf | grep "halt_poll_ns") ]]; then
-   echo "options kvm halt_poll_ns=0" | sudo tee --append /etc/modprobe.d/qemu-system-x86.conf
-fi
+cat <<'EOF' | sudo tee /etc/modprobe.d/kvm.conf > /dev/null
+# Disable halt polling to reduce host CPU usage with some appliances.
+# Ignore guest accesses to unsupported MSRs and suppress logging for them.
+options kvm halt_poll_ns=0 ignore_msrs=Y report_ignored_msrs=N
+EOF
 
 # Setup KVM permissions
 cp 60-qemu-system-common.rules /lib/udev/rules.d/60-qemu-system-common.rules
@@ -315,7 +317,7 @@ then
 fi
 
 # Install other GNS3 dependencies
-apt install -y dynamips vpcs ubridge mtools
+apt install -y dynamips vpcs ubridge mtools genisoimage e2fsprogs
 
 # Install websocat (not packaged in Ubuntu, including 26.04): use the
 # upstream static musl binary from GitHub releases
