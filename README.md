@@ -13,7 +13,7 @@ GNS3 Virtual Machine (GNS3 VM) features:
 * Optimizations for better performance.
 * Support GNS3 updates.
 * The VM has NAT and HostOnly adapter.
-* Default account: gns3 / gns3.
+* Default account: gns3 / gns3. Change the SSH password in **Advanced > SSH password**.
 * GNS3 data is stored in `/opt` on a separate disk using LVM in newly built VMs.
 * mDNS is enabled to allow to discover the GNS3 VM on the network (gns3vm.local).
 * NTP is enabled to synchronize the time with Internet time servers.

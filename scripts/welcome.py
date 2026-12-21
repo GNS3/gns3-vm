@@ -301,7 +301,7 @@ Uptime: {uptime}\n\n""".format(
         finally:
             if not mdns_hostname:
                 mdns_hostname = "gns3vm.local"
-        content += "IP: {ip} PORT: {server_port}\n\nTo log in using SSH: ssh gns3@{ip}\nPassword: gns3\n\nTo launch the Web-Ui, use {hostname} or {protocol}://{ip}{url_port} (default username/password is admin/admin)\n\nImages and projects are stored in '/opt/gns3'""".format(hostname=mdns_hostname, protocol=protocol, ip=ip, server_port=server_port, url_port=port_string)
+        content += "IP: {ip} PORT: {server_port}\n\nTo log in using SSH: ssh gns3@{ip}\nDefault SSH password: gns3\n\nTo launch the Web-Ui, use {hostname} or {protocol}://{ip}{url_port} (default username/password is admin/admin)\n\nImages and projects are stored in '/opt/gns3'""".format(hostname=mdns_hostname, protocol=protocol, ip=ip, server_port=server_port, url_port=port_string)
     else:
         content += "eth0 is not configured (no IP address found). Please manually configure by selecting the 'Network' entry in the menu."
 
@@ -432,6 +432,23 @@ def reset_password():
         d.infobox("Admin password has been reset to 'admin'")
 
 
+def change_ssh_password():
+    """
+    Changes the SSH password for the gns3 user.
+    """
+
+    try:
+        subprocess.run(["sudo", "passwd", "gns3"], check=True)
+    except KeyboardInterrupt:
+        return
+    except (OSError, subprocess.CalledProcessError) as err:
+        d.msgbox("Could not change the SSH password for 'gns3': {}".format(err))
+    else:
+        d.msgbox("SSH password for 'gns3' changed.")
+    finally:
+        d.clear()
+
+
 def web_wireshark():
     """
     Install the web-wireshark container.
@@ -506,6 +523,7 @@ def advanced_settings():
         code, tag = d.menu("Advanced Settings",
                           choices=[("Security", "Configure server security"),
                                    ("Reset", "Reset controller admin password"),
+                                   ("SSH password", "Change SSH password for user gns3"),
                                    ("Keyboard", "Change keyboard layout"),
                                    ("Console", "Change console settings (font size etc.)"),
                                    ("Configure", "Edit server configuration (advanced users ONLY)"),
@@ -521,6 +539,8 @@ def advanced_settings():
                 set_security()
             elif tag == "Reset":
                 reset_password()
+            elif tag == "SSH password":
+                change_ssh_password()
             elif tag == "Keyboard":
                 keyboard_configuration()
             elif tag == "Console":
