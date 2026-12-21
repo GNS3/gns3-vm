@@ -359,7 +359,7 @@ jobs:
             sha256sum -c SHA256SUMS
 
       - run:
-          name: Deploying on Github and SourceForge
+          name: Deploying on GitHub, SourceForge, and Akamai
           command: |
             echo "Deploying version ${CIRCLE_TAG} on GitHub"
             shopt -s nullglob
@@ -373,6 +373,24 @@ jobs:
             mkdir -p ~/.ssh
             ssh-keyscan -H frs.sourceforge.net >> ~/.ssh/known_hosts
             scp "${artifacts[@]}" gns3build@frs.sourceforge.net:"/home/frs/project/gns-3/Releases/${CIRCLE_TAG}/"
+
+            echo "Deploying on Akamai"
+            fingerprint="${AKAMAI_SSH_KEY_FINGERPRINT:?Set AKAMAI_SSH_KEY_FINGERPRINT to the Akamai SSH key SHA256 fingerprint}"
+            keys=()
+            for candidate in ~/.ssh/id_*; do
+              [[ -f "$candidate" && "$candidate" != *.pub ]] || continue
+              info=$(ssh-keygen -lf "$candidate" -E sha256) || continue
+              read -r _ candidate_fingerprint _ <<< "$info"
+              if [[ "$candidate_fingerprint" == "$fingerprint" ]]; then
+                keys+=("$candidate")
+              fi
+            done
+
+            if [ "${#keys[@]}" -ne 1 ]; then
+              echo "Expected exactly one Akamai SSH key; found ${#keys[@]}" >&2
+              exit 1
+            fi
+            scp -o StrictHostKeyChecking=no -o HostKeyAlgorithms=+ssh-dss -o IdentitiesOnly=yes -i "${keys[0]}" "${artifacts[@]}" "sshacs@Solarwinds.upload.akamai.com:/${CIRCLE_TAG}"
 
       - store_artifacts:
           path: artifacts

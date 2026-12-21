@@ -19,6 +19,7 @@ Configure these CircleCI project or context environment variables:
 | `EC2_INSTANCE_TYPE_X86_64`, `EC2_INSTANCE_TYPE_ARM64` | Optional bare-metal instance type overrides for each architecture. |
 | `EC2_AMI_ID_X86_64`, `EC2_AMI_ID_ARM64` | Optional Ubuntu 26.04 AMI overrides; otherwise the latest matching Canonical AMI is selected. Custom images must support the `ubuntu` user, passwordless sudo, cloud-init, and systemd. |
 | `EC2_VOLUME_SIZE` | Optional root EBS volume size in GiB (default: `200`). |
+| `AKAMAI_SSH_KEY_FINGERPRINT` | SHA256 fingerprint (`SHA256:...`) of the Akamai upload SSH key. |
 
 Add the private SSH key matching `EC2_KEY_NAME` to the project's **Additional SSH
 Keys** in CircleCI; the setup command loads it with `add_ssh_keys`. AWS credentials
@@ -28,6 +29,10 @@ must allow `ec2:DescribeImages`, `ec2:DescribeInstanceTypes`,
 the selected AMI, instance, subnet, security group, key pair, network interface,
 and volume resources. If using a customer-managed EBS encryption key, also grant
 the required KMS permissions.
+
+Add the Akamai upload key to **Additional SSH Keys** as well. Run
+`ssh-keygen -lf path/to/akamai-key.pub -E sha256` and copy the `SHA256:...` field
+into `AKAMAI_SSH_KEY_FINGERPRINT`.
 
 Instances and encrypted gp3 volumes are tagged with `ManagedBy=gns3-vm-circleci`
 and the unique CircleCI job ID, so concurrent jobs do not share or terminate each
