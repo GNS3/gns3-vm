@@ -14,7 +14,16 @@
 # Change default tty
 chvt 2 
 
-# Enabling Kernel Samepage Merging
+# Use adaptive scanning and skip pages that repeatedly fail to merge when supported.
+if [ -w /sys/kernel/mm/ksm/smart_scan ]; then
+    echo 1 > /sys/kernel/mm/ksm/smart_scan
+fi
+
+if [ -w /sys/kernel/mm/ksm/advisor_mode ]; then
+    echo scan-time > /sys/kernel/mm/ksm/advisor_mode
+fi
+
+# Enable Kernel Samepage Merging after configuring its scan behavior.
 echo 1 > /sys/kernel/mm/ksm/run
 
 exit 0
