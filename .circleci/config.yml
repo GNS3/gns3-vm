@@ -374,7 +374,7 @@ jobs:
             ssh-keyscan -H frs.sourceforge.net >> ~/.ssh/known_hosts
             scp "${artifacts[@]}" gns3build@frs.sourceforge.net:"/home/frs/project/gns-3/Releases/${CIRCLE_TAG}/"
 
-            echo "Deploying on Akamai"
+            echo "Deploying version ${CIRCLE_TAG} on Akamai"
             fingerprint="${AKAMAI_SSH_KEY_FINGERPRINT:?Set AKAMAI_SSH_KEY_FINGERPRINT to the Akamai SSH key SHA256 fingerprint}"
             keys=()
             for candidate in ~/.ssh/id_*; do
