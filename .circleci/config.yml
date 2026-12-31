@@ -380,7 +380,7 @@ jobs:
             for candidate in ~/.ssh/id_*; do
               [[ -f "$candidate" && "$candidate" != *.pub ]] || continue
               info=$(ssh-keygen -lf "$candidate" -E sha256) || continue
-              read -r _ candidate_fingerprint _ <<< "$info"
+              read -r _ candidate_fingerprint _ \<<< "$info"
               if [[ "$candidate_fingerprint" == "$fingerprint" ]]; then
                 keys+=("$candidate")
               fi
