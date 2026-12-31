@@ -372,6 +372,8 @@ jobs:
             echo "Deploying version ${CIRCLE_TAG} on SourceForge"
             mkdir -p ~/.ssh
             ssh-keyscan -H frs.sourceforge.net >> ~/.ssh/known_hosts
+            # SourceForge FRS has no shell access; "-mkdir" ignores the error if the directory already exists
+            printf -- '-mkdir "%s"\n' "/home/frs/project/gns-3/Releases/${CIRCLE_TAG}" | sftp -b - gns3build@frs.sourceforge.net
             scp "${artifacts[@]}" gns3build@frs.sourceforge.net:"/home/frs/project/gns-3/Releases/${CIRCLE_TAG}/"
 
             echo "Deploying version ${CIRCLE_TAG} on Akamai"
